@@ -39,3 +39,31 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 DB PW: OjcnoEnyMLB9GTjM
 test@user.com/123123123
+
+
+## Clean
+```bash
+rm -rf .next
+```
+
+### Build
+
+
+```bash
+npm run build
+npm run lint -- --fix
+docker build -t my-abclist-app .
+docker run -it --rm -p 3000:3000 my-abclist-app
+```
+
+
+# ToDos
+
+- CRUD for
+  - Lists
+  - Versions
+  - Words 
+- Reactive design like in shaolin
+- Colours/layout
+- Singleplayer
+- Multiplayer

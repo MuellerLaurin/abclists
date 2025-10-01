@@ -12,7 +12,7 @@ interface Props {
     versions: AbcVersion[]
 }
 
-export default function AbcListDetailClient({ listId, initialVersionId, versions }: Props) {
+export default function AbcListDetailClient({ initialVersionId, versions }: Props) {
     const [selectedVersion, setSelectedVersion] = useState(initialVersionId)
     const [words, setWords] = useState<AbcWord[]>([])
 

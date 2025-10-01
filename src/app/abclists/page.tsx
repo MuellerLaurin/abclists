@@ -5,7 +5,6 @@ import { supabaseServer } from "@/lib/supabaseServer"
 
 export default async function ListsPage() {
     const supabase = supabaseServer()
-    const repo = listsRepository(supabase)
     const { data: { session } } = await supabase.auth.getSession()
 
     if (!session) {

@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  traefik:
+    image: traefik:v3.1
+    container_name: traefik
+    command:
+      - "--api.dashboard=true"
+      - "--api.insecure=false"
+      - "--providers.docker=true"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--certificatesresolvers.myresolver.acme.httpchallenge=true"
+      - "--certificatesresolvers.myresolver.acme.httpchallenge.entrypoint=web"
+      - "--certificatesresolvers.myresolver.acme.email=your@email.com"
+      - "--certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "./letsencrypt:/letsencrypt"
+    restart: unless-stopped
+
+  shaolinplanner:
+    build: .
+    container_name: shaolinplanner
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      # HTTP → HTTPS redirect
+      - "traefik.http.routers.shaolinplanner.rule=Host(`yourdomain.com`)"
+      - "traefik.http.routers.shaolinplanner.entrypoints=web"
+      - "traefik.http.routers.shaolinplanner.middlewares=redirect-to-https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+
+      # HTTPS router
+      - "traefik.http.routers.shaolinplanner-secure.rule=Host(`yourdomain.com`)"
+      - "traefik.http.routers.shaolinplanner-secure.entrypoints=websecure"
+      - "traefik.http.routers.shaolinplanner-secure.tls.certresolver=myresolver"
+    expose:
+      - "3000"
+    depends_on:
+      - traefik

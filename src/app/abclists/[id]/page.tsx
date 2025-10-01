@@ -3,10 +3,6 @@ import AbcListDetailClient from "../../../features/abclists/components/AbcListDe
 import { listsRepository } from "@/features/abclists/listsRepository"
 import { supabaseServer } from "@/lib/supabaseServer"
 
-interface AbcVersion {
-    id: string
-    version_number: number
-}
 
 interface Props {
     params: { id: string }
