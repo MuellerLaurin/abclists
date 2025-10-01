@@ -27,7 +27,7 @@ export default function AbcListDetailClient({ listId, initialVersionId, versions
         }
 
         // Pass user.id to the repository
-        const { data, error } = await listsRepository(supabaseBrowser).getListWords(versionId, user.id)
+        const { data, error } = await listsRepository(supabaseBrowser).getListWords(versionId)
         if (error) {
             console.error("Error fetching words:", error)
             setWords([])
