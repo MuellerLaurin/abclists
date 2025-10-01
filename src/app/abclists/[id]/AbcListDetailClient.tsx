@@ -1,7 +1,12 @@
+// src/app/abclists/[id]/AbcListDetailClient.tsx
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
+import { listsRepository } from "@/features/abclists/listsRepository"
 import { supabaseBrowser } from "@/lib/supabaseClient"
+
+
+
 
 interface AbcWord {
     id: string
@@ -26,24 +31,24 @@ export default function AbcListDetailClient({ listId, initialVersionId, versions
     const [selectedVersion, setSelectedVersion] = useState(initialVersionId)
     const [words, setWords] = useState<AbcWord[]>([])
 
-    // Wörter für die ausgewählte Version laden
-    useEffect(() => {
-        if (!selectedVersion) return
-        const fetchWords = async () => {
-            const { data } = await supabaseBrowser
-                .from("abclist_words")
-                .select("*")
-                .eq("version_id", selectedVersion)
-                .order("letter", { ascending: true })
-                .order("word_text", { ascending: true })
+    const fetchWords = useCallback(async (versionId: string) => {
+        const { data, error } = await listsRepository(supabaseBrowser).getListWords(versionId)
+        if (error) {
+            console.error("Error fetching words:", error)
+            setWords([])
+        } else {
             setWords(data || [])
         }
-        fetchWords()
-    }, [selectedVersion])
+    }, [])
 
-    // Wörter nach Buchstaben gruppieren
+    // Load words whenever selectedVersion changes
+    useEffect(() => {
+        if (selectedVersion) fetchWords(selectedVersion)
+    }, [selectedVersion, fetchWords])
+
+    // Group words by letter
     const groupedWords: Record<string, AbcWord[]> = {}
-    words.forEach((w) => {
+    words.forEach(w => {
         if (!groupedWords[w.letter]) groupedWords[w.letter] = []
         groupedWords[w.letter].push(w)
     })
@@ -52,16 +57,16 @@ export default function AbcListDetailClient({ listId, initialVersionId, versions
         <div className="p-6 max-w-3xl mx-auto">
             <h1 className="text-2xl font-bold mb-2">Liste Details</h1>
 
-            {/* Version-Switcher */}
+            {/* Version switcher */}
             <div className="mb-4 flex items-center gap-2">
                 <span className="font-semibold">Version:</span>
-                {versions.map((v) => (
+                {versions.map(v => (
                     <button
                         key={v.id}
                         onClick={() => setSelectedVersion(v.id)}
                         className={`px-3 py-1 rounded border ${v.id === selectedVersion
-                                ? "bg-blue-600 text-white"
-                                : "bg-gray-200 text-gray-800 hover:bg-gray-300"
+                            ? "bg-blue-600 text-white"
+                            : "bg-gray-200 text-gray-800 hover:bg-gray-300"
                             }`}
                     >
                         V{v.version_number}
@@ -70,11 +75,11 @@ export default function AbcListDetailClient({ listId, initialVersionId, versions
             </div>
 
             <div className="border rounded-lg shadow p-4 bg-white">
-                {Object.keys(groupedWords).map((letter) => (
+                {Object.keys(groupedWords).map(letter => (
                     <div key={letter} className="mb-4">
                         <h2 className="text-xl font-semibold mb-2">{letter}</h2>
                         <ul className="list-disc list-inside space-y-1 text-gray-900">
-                            {groupedWords[letter].map((word) => (
+                            {groupedWords[letter].map(word => (
                                 <li key={word.id}>
                                     <span className="font-medium">{word.word_text}</span>:{" "}
                                     {word.description}{" "}

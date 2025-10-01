@@ -1,28 +1,23 @@
 "use client"
 
 import { useState } from "react"
-import { createBrowserSupabaseClient } from "@supabase/auth-helpers-nextjs"
+import { authRepository } from "@/features/auth/authRepository"
 
 export default function LoginPage() {
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
     const [message, setMessage] = useState("")
 
-    // Supabase Client mit Next.js Auth Helpers
-    const supabase = createBrowserSupabaseClient()
+    const auth = authRepository()
 
     const handleLogin = async () => {
         setMessage("")
-
-        const { data, error } = await supabase.auth.signInWithPassword({
-            email,
-            password,
-        })
+        const { session, error } = await auth.login(email, password)
 
         if (error) {
             setMessage(error.message)
-        } else if (data.session) {
-            // SSR-kompatibler Redirect: Middleware kann Session erkennen
+        } else if (session) {
+            // SSR-kompatibler Redirect: Middleware erkennt Session
             window.location.href = "/dashboard"
         } else {
             setMessage("Login erfolgreich, aber Session konnte nicht gesetzt werden.")
@@ -31,18 +26,12 @@ export default function LoginPage() {
 
     const handleSignup = async () => {
         setMessage("")
-
-        const { data, error } = await supabase.auth.signUp({
-            email,
-            password,
-        })
+        const { error } = await auth.signup(email, password)
 
         if (error) {
             setMessage(error.message)
         } else {
-            setMessage(
-                "Account erstellt! Du kannst dich jetzt mit Email und Passwort einloggen."
-            )
+            setMessage("Account erstellt! Du kannst dich jetzt einloggen.")
         }
     }
 

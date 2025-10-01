@@ -1,31 +1,18 @@
-import { supabaseServer } from "@/lib/supabaseServer"
+// src/app/abclists/page.tsx
 import Link from "next/link"
-
-interface AbcList {
-    id: string
-    abclist_id: string
-    version_number: number
-    title: string
-    description: string
-    created_at: string
-}
-
+import { listsRepository } from "@/features/abclists/listsRepository"
+import { supabaseServer } from "@/lib/supabaseServer"
 
 export default async function ListsPage() {
     const supabase = supabaseServer()
-
+    const repo = listsRepository(supabase)
     const { data: { session } } = await supabase.auth.getSession()
 
     if (!session) {
         return <div>Not authenticated</div>
     }
 
-    // Alle latest_abclists des Users abrufen
-    const { data: lists, error } = await supabase
-        .from("latest_abclists")
-        .select("*")
-        .eq("user_id", session.user.id)
-        .order("created_at", { ascending: false })
+    const { data: lists, error } = await listsRepository(supabase).getLatestListsForUser(session.user.id)
 
     if (error) {
         return <div>Error fetching lists: {error.message}</div>
@@ -36,7 +23,7 @@ export default async function ListsPage() {
             <h1 className="text-2xl mb-4">Deine ABC-Listen</h1>
             {lists && lists.length > 0 ? (
                 <ul className="space-y-2">
-                    {lists.map((list: AbcList) => (
+                    {lists.map((list) => (
                         <li
                             key={list.id}
                             className="border p-4 rounded hover:bg-gray-100 transition"
@@ -58,4 +45,3 @@ export default async function ListsPage() {
         </div>
     )
 }
-

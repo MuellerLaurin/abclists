@@ -1,5 +1,7 @@
-import { supabaseServer } from "@/lib/supabaseServer"
+// src/app/abclists/[id]/page.tsx
 import AbcListDetailClient from "./AbcListDetailClient"
+import { listsRepository } from "@/features/abclists/listsRepository"
+import { supabaseServer } from "@/lib/supabaseServer"
 
 interface AbcVersion {
     id: string
@@ -12,33 +14,27 @@ interface Props {
 }
 
 export default async function AbcListDetailPage({ params, searchParams }: Props) {
+    // 1️⃣ Resolve async params/searchParams
+    const resolvedParams = await params
+    const resolvedSearchParams = searchParams ? await searchParams : {}
+
     const supabase = supabaseServer()
+    const { data: user } = await supabase.auth.getUser()
+    if (!user) return <div>Not authenticated</div>
 
-    // Alle Versionen der Liste abrufen
-    const { data: versions, error: versionsError } = await supabase
-        .from("abclist_versions")
-        .select("id, version_number")
-        .eq("abclist_id", params.id)
-        .order("version_number", { ascending: true });
-    if (versionsError) {
-        return <div>Fehler beim Laden der Versionen: {versionsError.message}</div>
-    }
+    const repo = listsRepository(supabase)
+    const { data: versions, error } = await repo.getListVersions(resolvedParams.id)
+    if (error) return <div>Fehler beim Laden der Versionen: {error.message}</div>
+    if (!versions || versions.length === 0) return <div>Keine Versionen verfügbar</div>
 
-    if (!versions || versions.length === 0) {
-        return <div>Keine Versionen für diese Liste verfügbar</div>
-    }
-
-    // Fallback: Wenn keine Version im Query, dann neueste nehmen
     const initialVersionId =
-        searchParams?.version || versions[versions.length - 1].id
+        resolvedSearchParams.version || versions[versions.length - 1].id
 
     return (
-        <div>
-            <AbcListDetailClient
-                listId={params.id}
-                initialVersionId={initialVersionId}
-                versions={versions}
-            />
-        </div>
+        <AbcListDetailClient
+            listId={resolvedParams.id}
+            initialVersionId={initialVersionId}
+            versions={versions}
+        />
     )
 }
