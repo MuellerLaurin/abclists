@@ -1,5 +1,5 @@
 // src/app/abclists/[id]/page.tsx
-import AbcListDetailClient from "./AbcListDetailClient"
+import AbcListDetailClient from "../../../features/components/AbcListDetailClient"
 import { listsRepository } from "@/features/abclists/listsRepository"
 import { supabaseServer } from "@/lib/supabaseServer"
 
