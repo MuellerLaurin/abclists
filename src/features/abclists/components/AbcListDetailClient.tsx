@@ -4,22 +4,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { listsRepository } from "@/features/abclists/listsRepository"
 import { supabaseBrowser } from "@/lib/supabaseClient"
-
-
-
-
-interface AbcWord {
-    id: string
-    letter: string
-    word_text: string
-    description: string
-    count: number
-}
-
-interface AbcVersion {
-    id: string
-    version_number: number
-}
+import type { AbcWord, AbcVersion } from "@/features/abclists/types"
 
 interface Props {
     listId: string
@@ -31,8 +16,18 @@ export default function AbcListDetailClient({ listId, initialVersionId, versions
     const [selectedVersion, setSelectedVersion] = useState(initialVersionId)
     const [words, setWords] = useState<AbcWord[]>([])
 
+
     const fetchWords = useCallback(async (versionId: string) => {
-        const { data, error } = await listsRepository(supabaseBrowser).getListWords(versionId)
+        // Get current user
+        const { data: { user } } = await supabaseBrowser.auth.getUser()
+        if (!user) {
+            console.error("No user logged in")
+            setWords([])
+            return
+        }
+
+        // Pass user.id to the repository
+        const { data, error } = await listsRepository(supabaseBrowser).getListWords(versionId, user.id)
         if (error) {
             console.error("Error fetching words:", error)
             setWords([])

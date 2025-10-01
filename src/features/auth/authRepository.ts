@@ -2,13 +2,7 @@
 "use client"
 
 import { createClientComponentClient } from "@supabase/auth-helpers-nextjs"
-import type { User } from "@supabase/supabase-js"
-
-export interface AuthResponse {
-    user?: User | null
-    session?: any
-    error?: Error | null
-}
+import type { AuthResponse } from "./types"
 
 export const authRepository = () => {
     const supabase = createClientComponentClient()
